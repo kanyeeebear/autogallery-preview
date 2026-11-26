@@ -21,13 +21,14 @@
   const moved = [];
   let active = true, ready = false, started = false, wantsPlay = false, playing = false;
   let manifest, config, objectURL, download, generation = 0;
+  let directSource = false, playRequest = 0;
   let raf = 0, resizeRAF = 0, loadTimer, stallTimer, finishAt = null;
   let viewportWidth = 0, viewportHeight = 0, travel = 0, sceneTop = 0;
   let resumeOnVisible = false;
   const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
   const mix = (a, b, n) => a + (b - a) * n;
   const ease = n => n * n * (3 - 2 * n);
-  let revision = '?v=continuous-20261116-1';
+  let revision = '?v=mobile-20261126-1';
 
   function state(name, message = '') {
     scene.dataset.playback = name;
@@ -42,7 +43,7 @@
   function restore(focus = false) {
     if (!active) return;
     active = false;
-    generation += 1;
+    generation += 1; playRequest += 1;
     abort.abort();
     download?.abort();
     clearTimeout(loadTimer); clearTimeout(stallTimer);
@@ -92,8 +93,12 @@
   async function chooseFilm() {
     const token = ++generation;
     download?.abort(); download = new AbortController();
-    ready = false;
+    ready = false; playing = false; directSource = false; playRequest += 1;
+    video.pause(); video.removeAttribute('src'); video.load();
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = undefined;
     config = {...validate(upright() && manifest.portrait ? manifest.portrait : manifest), upright: Boolean(upright() && manifest.portrait)};
+    play.disabled = false; play.hidden = false;
     body.classList.toggle('cullinan-portrait', config.upright);
     video.poster = asset(config.poster);
     state('loading', 'Готуємо відео…');
@@ -105,7 +110,7 @@
       const response = await fetch(asset(config.video) + revision, {signal: download.signal, cache: 'force-cache'});
       if (!response.ok) throw Error('Film unavailable');
       const blob = await response.blob();
-      if (!active || token !== generation) return;
+      if (!active || token !== generation || directSource) return;
       if (!blob.size) throw Error('Empty film');
       video.pause(); video.removeAttribute('src'); video.load();
       if (objectURL) URL.revokeObjectURL(objectURL);
@@ -113,7 +118,7 @@
       video.muted = true; video.defaultMuted = true; video.playsInline = true; video.preload = 'auto';
       video.src = objectURL; video.load();
     } catch (error) {
-      if (active && token === generation && error.name !== 'AbortError') restore(scene.contains(document.activeElement));
+      if (active && token === generation && !directSource && error.name !== 'AbortError') restore(scene.contains(document.activeElement));
     }
     placeFilm();
   }
@@ -233,24 +238,40 @@
     if (playing || finishAt !== null) schedule();
   }
   function schedule() { if (active && !raf) raf = requestAnimationFrame(render); }
-  async function start() {
+  async function start(fromGesture = false) {
     wantsPlay = true;
-    if (!active || !ready || playing || document.hidden || finishAt !== null) return;
+    if (!active || !config || playing || document.hidden || finishAt !== null) return;
+    if (!ready && !fromGesture) return;
+    // On iPhone, waiting for canplay can require the very user gesture we are handling.
+    // Keep play() in the click handler; native URL loading can wait for data itself.
+    if (fromGesture && !started && (!ready || scene.dataset.playError)) {
+      directSource = true; download?.abort();
+      video.pause(); video.removeAttribute('src'); video.load();
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      objectURL = undefined;
+      video.muted = true; video.defaultMuted = true; video.playsInline = true; video.preload = 'auto';
+      video.src = asset(config.video) + revision; video.load();
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => restore(scene.contains(document.activeElement)), 30000);
+    }
+    const request = ++playRequest;
     // Set immediately so rapid wheel/click events cannot create overlapping play attempts.
     playing = true;
+    state('starting', 'Завантажуємо відео…');
     try {
       await video.play();
-      if (!active) return;
+      if (!active || request !== playRequest) return;
       started = true;
       state('playing'); schedule();
-    } catch (_) {
-      if (!active) return;
+    } catch (error) {
+      if (!active || request !== playRequest) return;
       playing = false;
-      state('ready', 'Натисніть, щоб відтворити відео');
+      scene.dataset.playError = error.name || 'Error';
+      state('ready', error.name === 'NotAllowedError' ? 'Натисніть кнопку ще раз для запуску' : 'Не вдалося запустити відео. Спробуйте ще раз.');
     }
   }
   function pause() {
-    wantsPlay = false; resumeOnVisible = false; playing = false;
+    playRequest += 1; wantsPlay = false; resumeOnVisible = false; playing = false;
     video.pause(); clearTimeout(stallTimer); state('paused');
   }
 
@@ -259,13 +280,13 @@
   move(document.querySelector('.site-footer'));
   scene.hidden = false; body.classList.add('cullinan-enhanced');
   catalog.inert = true; catalog.setAttribute('aria-hidden','true');
-  play.hidden = false; status.hidden = false;
+  play.hidden = true; play.disabled = true; status.hidden = false;
   video.muted = true; video.playsInline = true;
   scene.querySelectorAll('.cullinan-skip').forEach(link => link.addEventListener('click',event=>{
     event.preventDefault(); restore(true);
   },{signal:abort.signal}));
   baseSkip?.addEventListener('click',event=>{event.preventDefault();restore(true);},{signal:abort.signal});
-  play.addEventListener('click',()=>{ if (playing) pause(); else start(); },{signal:abort.signal});
+  play.addEventListener('click',()=>{ if (playing) pause(); else start(true); },{signal:abort.signal});
   window.addEventListener('scroll',()=>{
     if (!active) return;
     const offset = window.scrollY-sceneTop;
@@ -283,11 +304,11 @@
     } else if (resumeOnVisible) { resumeOnVisible=false;start(); }
   },{signal:abort.signal});
   video.addEventListener('canplay',()=>{
-    if (!active || !objectURL || ready) return;
-    clearTimeout(loadTimer); ready=true; state('ready','Прокрутіть або натисніть'); placeFilm();
+    if (!active || (!objectURL && !directSource) || ready) return;
+    clearTimeout(loadTimer); ready=true; if (!playing) state('ready','Прокрутіть або натисніть'); placeFilm();
     if (wantsPlay) start();
   },{signal:abort.signal});
-  video.addEventListener('playing',()=>{clearTimeout(stallTimer);if(active){playing=true;state('playing');schedule();}},{signal:abort.signal});
+  video.addEventListener('playing',()=>{clearTimeout(stallTimer);clearTimeout(loadTimer);if(active){if(!wantsPlay){video.pause();return;}ready=true;started=true;playing=true;delete scene.dataset.playError;state('playing');schedule();}},{signal:abort.signal});
   video.addEventListener('waiting',()=>{
     if (!active || !started || document.hidden) return;
     clearTimeout(stallTimer);state('waiting','Відновлюємо відтворення…');
