@@ -87,3 +87,12 @@ html:has(.cullinan-enhanced){scroll-behavior:auto}
 
 /* The live catalogue supplies its own navigation during the handover. */
 .cullinan-scene[data-playback="ending"] :is(.cullinan-toolbar,.cullinan-caption){visibility:hidden}
+/* Portrait handoff keeps the first vehicle visible when the live filters appear. */
+#cullinan-catalog[data-align-photo] :is(.demo-strip,.site-header){transform:translateY(var(--intro-header))}
+#cullinan-catalog[data-align-photo] .site-header{clip-path:inset(0 0 var(--intro-bar) 0)}
+#cullinan-catalog[data-align-photo] #catalog-filters{transform:translateY(var(--intro-cards));clip-path:inset(var(--intro-clip) 0 0)}
+.cullinan-toolbar .demo-crm{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#203f34;text-decoration:none;font-size:15px;font-weight:600}
+.cullinan-toolbar .demo-crm:hover{text-decoration:underline}
+@media(max-width:800px){.cullinan-toolbar .demo-crm{margin-left:auto}.cullinan-toolbar .cullinan-skip{margin-left:0}}
+@media(max-width:450px){.cullinan-toolbar{gap:8px;padding-inline:14px}.cullinan-toolbar .cullinan-skip{padding-inline:10px}.cullinan-toolbar .cullinan-skip svg{display:none}.cullinan-toolbar .cullinan-wordmark{font-size:23px}}
+@media(max-width:350px){.cullinan-toolbar{padding-inline:10px;gap:4px}.cullinan-toolbar .cullinan-wordmark{font-size:21px}.cullinan-toolbar .cullinan-skip{padding-inline:7px;font-size:13px}}

@@ -57,6 +57,7 @@
     video.pause(); video.removeAttribute('src'); video.load();
     if (objectURL) URL.revokeObjectURL(objectURL);
     catalog.inert = false;
+    catalog.removeAttribute('data-align-photo');
     catalog.removeAttribute('aria-hidden'); catalog.removeAttribute('style');
     anchor.style.removeProperty('min-height');
     body.classList.remove('cullinan-enhanced', 'cullinan-portrait', 'cullinan-immersed', 'cullinan-released');
@@ -206,6 +207,38 @@
     scene.style.setProperty('--cullinan-actions', hidden ? '0' : '1');
     body.classList.toggle('cullinan-immersed', hidden);
   }
+  // On phones the film ends with the wordmark immediately above the first car.
+  // Uncover the controls between them as the display grows into the full page.
+  let portraitOffsets;
+  function alignPortrait(expansion) {
+    if (!config.upright || !upright()) {
+      catalog.removeAttribute('data-align-photo');
+      return;
+    }
+    if (!portraitOffsets || portraitOffsets.width !== viewportWidth) {
+      const photo = catalog.querySelector('.car-photo');
+      const layout = catalog.querySelector('#catalog-filters');
+      const header = catalog.querySelector('.site-header');
+      if (!photo || !layout || !header) return;
+      function topOf(node) {
+        let y = 0;
+        while (node && node !== catalog) { y += node.offsetTop; node = node.offsetParent; }
+        return y;
+      }
+      const card = topOf(photo);
+      const band = viewportWidth * 154 / 1080;
+      portraitOffsets = {width: viewportWidth, header: topOf(header),
+        bar: Math.max(0, header.offsetHeight - band), distance: Math.max(0, card - band),
+        clip: Math.max(0, card - topOf(layout))};
+    }
+    const k = 1 - expansion;
+    const {header, bar, distance, clip} = portraitOffsets;
+    catalog.setAttribute('data-align-photo', '');
+    catalog.style.setProperty('--intro-header', `${-header*k}px`);
+    catalog.style.setProperty('--intro-bar', `${bar*k}px`);
+    catalog.style.setProperty('--intro-cards', `${-distance*k}px`);
+    catalog.style.setProperty('--intro-clip', `${clip*k}px`);
+  }
   function render(now) {
     raf = 0;
     if (!active || !config) return;
@@ -231,6 +264,7 @@
     const w = (length(expanded[0],expanded[1])+length(expanded[3],expanded[2]))/2;
     const h = (length(expanded[0],expanded[3])+length(expanded[1],expanded[2]))/2;
     const surface = Math.max(1,viewportWidth*h/w);
+    alignPortrait(expansion);
     catalog.style.height = `${surface}px`;
     catalog.style.transform = project(expanded,surface);
     catalog.style.opacity = String(expansion > 0 ? 1 : fade);
