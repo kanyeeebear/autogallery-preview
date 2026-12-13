@@ -28,7 +28,7 @@
   const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
   const mix = (a, b, n) => a + (b - a) * n;
   const ease = n => n * n * (3 - 2 * n);
-  let revision = '?v=mobile-20261126-1';
+  let revision = '?v=';
 
   function state(name, message = '') {
     scene.dataset.playback = name;
@@ -59,7 +59,7 @@
     catalog.inert = false;
     catalog.removeAttribute('aria-hidden'); catalog.removeAttribute('style');
     anchor.style.removeProperty('min-height');
-    body.classList.remove('cullinan-enhanced', 'cullinan-instrument', 'cullinan-portrait', 'cullinan-immersed', 'cullinan-released');
+    body.classList.remove('cullinan-enhanced', 'cullinan-portrait', 'cullinan-immersed', 'cullinan-released');
     body.style.removeProperty('--cullinan-height'); body.style.removeProperty('--cullinan-travel');
     for (const {node, marker} of moved) marker.replaceWith(node);
     scene.hidden = true;
@@ -100,7 +100,7 @@
     config = {...validate(upright() && manifest.portrait ? manifest.portrait : manifest), upright: Boolean(upright() && manifest.portrait)};
     play.disabled = false; play.hidden = false;
     body.classList.toggle('cullinan-portrait', config.upright);
-    video.poster = asset(config.poster);
+    video.poster = asset(config.poster) + revision;
     state('loading', 'Готуємо відео…');
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => restore(scene.contains(document.activeElement)), 20000);
@@ -213,8 +213,8 @@
     const played = filmProgress();
     scene.dataset.filmTime = time.toFixed(3);
     if (intro) {
-      intro.style.opacity = String(1-clamp(played/0.22));
-      intro.style.visibility = played >= 0.22 ? 'hidden' : 'visible';
+      intro.style.opacity = String(1-clamp(time/0.45));
+      intro.style.visibility = time >= 0.45 ? 'hidden' : 'visible';
     }
     hideActions(played > 0.2);
     const expansion = finishAt === null ? 0 : ease(clamp((now-finishAt)/650));
@@ -222,7 +222,8 @@
       if (playing) schedule();
       return;
     }
-    const fade = clamp((time-config.portalStart)/Math.max(0.1,config.duration-config.portalStart-0.08));
+    // Crossfade onto the actual catalogue, keeping one layout throughout the zoom.
+    const fade = ease(clamp((time-config.portalStart)/Math.max(0.1,config.duration-config.portalStart-0.025)));
     const quad = screenQuad(time);
     const full = [[0,0],[viewportWidth,0],[viewportWidth,viewportHeight],[0,viewportHeight]];
     const expanded = quad.map((point,i)=>[mix(point[0],full[i][0],expansion),mix(point[1],full[i][1],expansion)]);
@@ -230,7 +231,6 @@
     const w = (length(expanded[0],expanded[1])+length(expanded[3],expanded[2]))/2;
     const h = (length(expanded[0],expanded[3])+length(expanded[1],expanded[2]))/2;
     const surface = Math.max(1,viewportWidth*h/w);
-    body.classList.toggle('cullinan-instrument', !config.portalFill && expansion === 0);
     catalog.style.height = `${surface}px`;
     catalog.style.transform = project(expanded,surface);
     catalog.style.opacity = String(expansion > 0 ? 1 : fade);
@@ -324,6 +324,6 @@
   loadTimer=setTimeout(()=>restore(),20000);
   fetch(scene.dataset.manifest,{signal:abort.signal,cache:'no-cache'})
     .then(r=>{if(!r.ok)throw Error('Manifest unavailable');return r.json();})
-    .then(data=>{if(active){manifest=data;revision += '-' + encodeURIComponent(data.revision || 'original');chooseFilm();}})
+    .then(data=>{if(active){manifest=data;revision += encodeURIComponent(data.revision || 'original');chooseFilm();}})
     .catch(()=>{if(active)restore();});
 })();

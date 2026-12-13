@@ -26,7 +26,7 @@ html:has(.cullinan-enhanced){scroll-behavior:auto}
 .cullinan-enhanced .cullinan-stage{position:fixed;inset:0;z-index:20;height:var(--cullinan-height)}
 .cullinan-enhanced .cullinan-toolbar,.cullinan-enhanced .cullinan-scroll-cue{display:flex}
 /* The letterboxed film dissolves into the studio white instead of ending on a hard edge. */
-.cullinan-enhanced .cullinan-film{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent)}
+.cullinan-enhanced .cullinan-film{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 93%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 93%,transparent)}
 /* Script fades the stage controls out while the catalogue grows over them. */
 .cullinan-enhanced .cullinan-toolbar,.cullinan-enhanced .cullinan-caption{opacity:var(--cullinan-chrome,1)}
 .cullinan-enhanced .cullinan-actions{opacity:calc(var(--cullinan-chrome,1)*var(--cullinan-actions,1))}
@@ -63,12 +63,6 @@ html:has(.cullinan-enhanced){scroll-behavior:auto}
  .home-page .catalog-results>h2{font-size:32px;margin:0 0 24px}
  .home-services{margin-top:24px;grid-template-columns:1fr;gap:32px;padding:40px 20px}.home-section-intro>p{margin-top:16px;max-width:40ch}.home-service{padding:22px 0}.home-service h3{font-size:20px}.home-service p{font-size:15px}
  .home-visit{margin:0 16px;padding:28px 24px;flex-direction:column;align-items:flex-start;gap:24px}.home-visit .button{width:100%}
- /* On the instrument display, show the cars rather than a clipped mobile navigation. */
- .cullinan-instrument #cullinan-catalog .demo-strip,.cullinan-instrument #cullinan-catalog .primary-nav,.cullinan-instrument #cullinan-catalog .header-location,.cullinan-instrument #cullinan-catalog .header-offer,.cullinan-instrument #cullinan-catalog .filter-sidebar,.cullinan-instrument #cullinan-catalog .car-info,.cullinan-instrument #cullinan-catalog .sell-banner,.cullinan-instrument #cullinan-catalog .catalog-meta,.cullinan-instrument #cullinan-catalog .additional-filters,.cullinan-instrument #cullinan-catalog .home-services,.cullinan-instrument #cullinan-catalog .home-visit,.cullinan-instrument #cullinan-catalog .site-footer{display:none}
- .cullinan-instrument #cullinan-catalog .site-header{min-height:34px;height:34px;padding:4px 12px;border:0}.cullinan-instrument #cullinan-catalog .wordmark{font-size:18px}
- .cullinan-instrument #cullinan-catalog .catalog-layout{display:block;margin:6px 12px}.cullinan-instrument #cullinan-catalog #catalog-title{font-size:18px;margin:0 0 10px}
- .cullinan-instrument #cullinan-catalog .cars{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cullinan-instrument #cullinan-catalog .car-card:nth-child(n+4){display:none}
- .cullinan-instrument #cullinan-catalog .car-photo{aspect-ratio:1.39}
 }
 @media(max-width:360px){.cullinan-intro h1{font-size:34px}.cullinan-actions{left:16px;right:16px;gap:8px}.cullinan-actions .button{font-size:13px}.cullinan-wordmark{font-size:24px}}
 @media(max-height:620px) and (min-width:801px){.cullinan-intro{display:none}.cullinan-actions{bottom:50px}.cullinan-caption{bottom:12px}}
@@ -90,3 +84,6 @@ html:has(.cullinan-enhanced){scroll-behavior:auto}
 .cullinan-immersed .cullinan-actions{visibility:hidden}
 @media(max-width:800px){.cullinan-actions{bottom:116px}.cullinan-playback-controls{gap:8px}.cullinan-play-status{font-size:12px}.cullinan-caption{gap:8px}}
 @media(orientation:landscape) and (max-height:520px){.cullinan-actions{bottom:72px}.cullinan-play-status{display:none}}
+
+/* The live catalogue supplies its own navigation during the handover. */
+.cullinan-scene[data-playback="ending"] :is(.cullinan-toolbar,.cullinan-caption){visibility:hidden}

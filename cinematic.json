@@ -1,70 +1,74 @@
 {
-  "revision": "20261114-5",
+  "revision": "happy-wan-20261213-1",
   "video": "master.mp4",
   "poster": "poster.jpg",
-  "frames": {
-    "pattern": "wide-{index}.webp",
-    "count": 243,
-    "dimensions": [
-      1920,
-      1080
-    ],
-    "fps": 30,
-    "quality": 95
-  },
-  "framesCompact": {
-    "pattern": "landscape-{index}.webp",
-    "count": 243,
-    "dimensions": [
-      1280,
-      720
-    ],
-    "fps": 30,
-    "quality": 92
-  },
-  "duration": 8.1,
-  "portalStart": 7.55,
-  "expandStartProgress": 0.76,
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "duration": 8.7,
+  "portalStart": 8.508333,
   "portalKeyframes": [
     {
-      "time": 7.55,
+      "time": 8.508333,
       "quad": [
         [
-          0.147,
-          0.235
+          0.145313,
+          0.240278
         ],
         [
-          0.834,
-          0.235
+          0.827865,
+          0.240278
         ],
         [
-          0.834,
-          0.706
+          0.827865,
+          0.700926
         ],
         [
-          0.147,
-          0.706
+          0.145313,
+          0.700926
         ]
       ]
     },
     {
-      "time": 8.06,
+      "time": 8.591667,
       "quad": [
         [
-          0.123,
-          0.237
+          0.141667,
+          0.239352
         ],
         [
-          0.875,
-          0.237
+          0.838021,
+          0.239352
         ],
         [
-          0.875,
-          0.745
+          0.838021,
+          0.709722
         ],
         [
-          0.123,
-          0.745
+          0.141667,
+          0.709722
+        ]
+      ]
+    },
+    {
+      "time": 8.675,
+      "quad": [
+        [
+          0.13776,
+          0.238426
+        ],
+        [
+          0.846484,
+          0.238426
+        ],
+        [
+          0.846484,
+          0.717593
+        ],
+        [
+          0.13776,
+          0.717593
         ]
       ]
     }
@@ -76,42 +80,81 @@
       1080,
       1920
     ],
-    "duration": 8.04,
-    "portalStart": 7.5,
-    "portal": "viewport",
-    "expandStartProgress": 0.95,
-    "frames": {
-      "pattern": "portrait-{index}.webp",
-      "count": 193,
-      "dimensions": [
-        864,
-        1536
-      ],
-      "fps": 24,
-      "quality": 92
-    }
+    "duration": 8.491667,
+    "portalStart": 8.258333,
+    "portalKeyframes": [
+      {
+        "time": 8.258333,
+        "quad": [
+          [
+            0,
+            0.336589
+          ],
+          [
+            1,
+            0.336589
+          ],
+          [
+            1,
+            0.70651
+          ],
+          [
+            0,
+            0.70651
+          ]
+        ]
+      },
+      {
+        "time": 8.383333,
+        "quad": [
+          [
+            0,
+            0.332031
+          ],
+          [
+            1,
+            0.332031
+          ],
+          [
+            1,
+            0.725521
+          ],
+          [
+            0,
+            0.725521
+          ]
+        ]
+      },
+      {
+        "time": 8.466667,
+        "quad": [
+          [
+            0,
+            0.329167
+          ],
+          [
+            1,
+            0.329167
+          ],
+          [
+            1,
+            0.736458
+          ],
+          [
+            0,
+            0.736458
+          ]
+        ]
+      }
+    ]
   },
   "provenance": {
-    "source": "Higgsfield Seedance 2.5",
+    "source": "Higgsfield Happy Wan",
     "kind": "AI concept using labelled demo inventory",
-    "sourceJob": "f3fc8ea4-1509-4766-8ac5-c14c91b43e5a",
-    "endingJob": "1ba284a4-30ab-4444-aa46-250cf6634741",
-    "edit": "Original source 0.7–10.5 seconds at 1.8x, new ending 0–4 seconds at 1.5x",
-    "dimensions": [
-      1920,
-      1080
-    ],
-    "fps": 30,
-    "portrait": {
-      "source": "Higgsfield API, Seedance 2.5 image-to-video",
-      "kind": "AI concept; start frame built from the landscape film, end frame plain page colour",
-      "requestId": "01a1d994-134d-7737-bc39-20abdb56172f",
-      "edit": "Re-encoded to H.264 with a keyframe every 6 frames",
-      "dimensions": [
-        1080,
-        1920
-      ],
-      "fps": 24
+    "edit": "Original AutoGallery opening at 30 fps for 34 frames, followed by native 24 fps Happy Wan footage. Web cuts end on the driver display before the interactive catalogue expands.",
+    "frames": {
+      "wide": 216,
+      "portrait": 211
     }
   }
 }
